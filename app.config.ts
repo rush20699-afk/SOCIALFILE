@@ -77,7 +77,7 @@ const config: ExpoConfig = {
       },
       {
         action: "SEND",
-        data: [{ mimeType: "text/plain" }],
+        data: [{ mimeType: "text/plain" }, { mimeType: "text/uri-list" }],
         category: ["DEFAULT"],
       },
     ],

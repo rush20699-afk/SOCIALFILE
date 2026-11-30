@@ -6,19 +6,32 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AddLinkSheet, LinkDraft } from "@/components/add-link-sheet";
-import { GlassCard, LinkCard, palette, PrimaryButton, SectionHeading } from "@/components/socialfile-ui";
+import { GlassCard, GlassSheet, LinkCard, palette, PrimaryButton, SectionHeading } from "@/components/socialfile-ui";
 import { Category, detectAppFromUrl, loadSocialFile, persistSocialFile, SocialFileData, SocialLink } from "@/lib/socialfile-store";
 
 const EMPTY: SocialFileData = { categories: [], links: [] };
 
+function decodeSharedValue(value: string) {
+  try {
+    return decodeURIComponent(value.replace(/\+/g, " ")).trim();
+  } catch {
+    return value.trim();
+  }
+}
+
 function parseIncomingUrl(value: string) {
   const parsed = Linking.parse(value);
   const params = parsed.queryParams ?? {};
-  const candidate = typeof params.url === "string" ? params.url : typeof parsed.path === "string" && parsed.path.startsWith("http") ? parsed.path : "";
+  const possibleValues = [params.url, params.text, params.sharedText, params.link, parsed.path]
+    .filter((item): item is string => typeof item === "string")
+    .map(decodeSharedValue);
+  const candidate = possibleValues
+    .flatMap((item) => item.match(/https?:\/\/[^\s<>{}"']+/gi) ?? [])
+    .map((item) => item.replace(/[),.;!?]+$/, ""))[0] ?? "";
   if (!candidate || !/^https?:\/\//i.test(candidate)) return null;
   return {
     url: candidate,
-    title: typeof params.title === "string" ? params.title : "",
+    title: typeof params.title === "string" ? decodeSharedValue(params.title) : typeof params.subject === "string" ? decodeSharedValue(params.subject) : "",
     app: detectAppFromUrl(candidate),
   } satisfies LinkDraft;
 }
@@ -30,6 +43,7 @@ export default function HomeScreen() {
   const [sheetVisible, setSheetVisible] = useState(false);
   const [draft, setDraft] = useState<LinkDraft | undefined>();
   const [shareNotice, setShareNotice] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<SocialLink | undefined>();
 
   const refresh = useCallback(() => {
     loadSocialFile().then(setData);
@@ -61,6 +75,14 @@ export default function HomeScreen() {
     const exists = data.links.some((item) => item.id === link.id);
     const next = { ...data, links: exists ? data.links.map((item) => item.id === link.id ? link : item) : [link, ...data.links] };
     setData(next);
+    await persistSocialFile(next);
+  }
+
+  async function deleteLink() {
+    if (!deleteTarget) return;
+    const next = { ...data, links: data.links.filter((link) => link.id !== deleteTarget.id) };
+    setData(next);
+    setDeleteTarget(undefined);
     await persistSocialFile(next);
   }
 
@@ -120,13 +142,17 @@ export default function HomeScreen() {
           </ScrollView>
 
           <SectionHeading title="Recently saved" action="View library" onAction={() => router.push("/library")} />
-          {recentLinks.length ? recentLinks.map((link) => <LinkCard key={link.id} link={link} data={data} onPress={() => openDraft(link)} onDelete={() => {}} />) : (
+          {recentLinks.length ? recentLinks.map((link) => <LinkCard key={link.id} link={link} data={data} onPress={() => openDraft(link)} onDelete={() => setDeleteTarget(link)} />) : (
             <GlassCard style={styles.emptyCard}><MaterialIcons name="auto-awesome" size={24} color={palette.violet} /><Text style={styles.emptyTitle}>Your library is ready.</Text><Text style={styles.emptyCopy}>Start with a link you already know you want to find again.</Text></GlassCard>
           )}
           <Pressable onPress={() => router.push("/library")} style={styles.libraryLink}><Text style={styles.libraryLinkText}>Open full library</Text><MaterialIcons name="arrow-forward" size={16} color={palette.aqua} /></Pressable>
         </View>
       </ScrollView>
       <AddLinkSheet visible={sheetVisible} onClose={() => { setSheetVisible(false); setDraft(undefined); }} categories={data.categories} initial={draft} onSaved={saveLink} />
+      <GlassSheet visible={Boolean(deleteTarget)} onClose={() => setDeleteTarget(undefined)} title="Remove this link?" subtitle="It will be removed from your local library." footer={<View style={{ flexDirection: "row", gap: 10 }}><PrimaryButton label="Keep it" onPress={() => setDeleteTarget(undefined)} icon="arrow-back" variant="soft" style={{ flex: 1 }} /><PrimaryButton label="Remove" onPress={deleteLink} icon="delete-outline" style={{ flex: 1, backgroundColor: palette.coral }} /></View>}>
+        <View style={styles.deletePreview}><MaterialIcons name="bookmark" size={18} color={palette.violet} /><Text style={styles.deleteTitle} numberOfLines={2}>{deleteTarget?.title}</Text></View>
+        <Text style={styles.deleteCopy}>This saved link will no longer appear in SOCIALFILE.</Text>
+      </GlassSheet>
     </View>
   );
 }
@@ -174,4 +200,7 @@ const styles = StyleSheet.create({
   emptyCopy: { color: palette.muted, fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 5 },
   libraryLink: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 7, paddingVertical: 13 },
   libraryLinkText: { color: palette.aqua, fontSize: 13, fontWeight: "800" },
+  deletePreview: { flexDirection: "row", gap: 10, alignItems: "center", padding: 14, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.06)" },
+  deleteTitle: { color: palette.ink, fontSize: 14, lineHeight: 19, fontWeight: "700", flex: 1 },
+  deleteCopy: { color: palette.muted, fontSize: 12, marginTop: 10 },
 });
