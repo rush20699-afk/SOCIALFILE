@@ -39,7 +39,7 @@ export function SectionHeading({ title, action, onAction }: { title: string; act
     <View style={styles.sectionHeading}>
       <Text style={styles.sectionTitle}>{title}</Text>
       {action && onAction ? (
-        <Pressable onPress={onAction} hitSlop={8}>
+        <Pressable onPress={onAction} hitSlop={10}>
           <Text style={styles.sectionAction}>{action}</Text>
         </Pressable>
       ) : null}
@@ -65,7 +65,7 @@ export function CategoryPill({ label, color = palette.violet, active = false, on
       <Text style={[styles.categoryPillText, active && styles.categoryPillTextActive]}>{label}</Text>
     </View>
   );
-  return onPress ? <Pressable onPress={onPress}>{content}</Pressable> : content;
+  return onPress ? <Pressable accessibilityRole="button" hitSlop={8} onPress={onPress}>{content}</Pressable> : content;
 }
 
 export function PrimaryButton({ label, onPress, icon = "add", style, variant = "primary" }: { label: string; onPress: () => void; icon?: string; style?: StyleProp<ViewStyle>; variant?: "primary" | "soft" }) {
@@ -79,7 +79,7 @@ export function PrimaryButton({ label, onPress, icon = "add", style, variant = "
 
 export function IconButton({ icon, onPress, label, tint = palette.ink, style }: { icon: string; onPress: () => void; label?: string; tint?: string; style?: StyleProp<ViewStyle> }) {
   return (
-    <Pressable accessibilityLabel={label} onPress={onPress} hitSlop={8} style={({ pressed }) => [styles.iconButton, style, pressed && styles.pressed]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={({ pressed }) => [styles.iconButton, style, pressed && styles.pressed]}>
       <MaterialIcons name={icon as never} size={20} color={tint} />
     </Pressable>
   );
@@ -159,10 +159,10 @@ export const styles = StyleSheet.create({
   sectionHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
   sectionTitle: { color: palette.ink, fontSize: 18, fontWeight: "700", letterSpacing: -0.2 },
   sectionAction: { color: palette.aqua, fontSize: 13, fontWeight: "700" },
-  appBadge: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 6 },
-  appBadgeCompact: { width: 29, height: 29, borderRadius: 10, paddingHorizontal: 0, paddingVertical: 0, justifyContent: "center" },
+  appBadge: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 6 },
+  appBadgeCompact: { width: 29, height: 29, minHeight: 29, borderRadius: 10, paddingHorizontal: 0, paddingVertical: 0, justifyContent: "center" },
   appBadgeText: { fontSize: 12, fontWeight: "700" },
-  categoryPill: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 8, paddingVertical: 5, borderRadius: 999 },
+  categoryPill: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999 },
   categoryDot: { width: 6, height: 6, borderRadius: 3 },
   categoryPillText: { color: palette.muted, fontSize: 11, fontWeight: "600" },
   categoryPillTextActive: { color: palette.ink },
@@ -170,11 +170,11 @@ export const styles = StyleSheet.create({
   primaryButtonText: { color: "#111022", fontSize: 14, fontWeight: "800" },
   softButton: { backgroundColor: palette.violetSoft, borderWidth: 1, borderColor: "rgba(139,124,255,0.32)" },
   softButtonText: { color: palette.ink },
-  iconButton: { width: 36, height: 36, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: "rgba(255,255,255,0.06)" },
+  iconButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: "rgba(255,255,255,0.06)" },
   pressed: { opacity: 0.68 },
   linkCard: { backgroundColor: palette.panel, borderWidth: 1, borderColor: palette.border, borderRadius: 22, padding: 15, marginBottom: 12 },
   linkCardTop: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 10 },
-  cardMore: { marginLeft: "auto", backgroundColor: "transparent", width: 24, height: 24 },
+  cardMore: { marginLeft: "auto", backgroundColor: "transparent", width: 44, height: 44 },
   linkDate: { color: palette.dim, fontSize: 11, fontWeight: "600" },
   linkTitle: { color: palette.ink, fontSize: 16, lineHeight: 21, fontWeight: "700", letterSpacing: -0.15 },
   linkDescription: { color: palette.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
@@ -182,11 +182,11 @@ export const styles = StyleSheet.create({
   linkDomain: { color: palette.dim, fontSize: 11, flex: 1 },
   fieldWrap: { marginBottom: 14 },
   fieldLabel: { color: palette.muted, fontSize: 12, fontWeight: "700", marginBottom: 7, letterSpacing: 0.2 },
-  textField: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, color: palette.ink, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", fontSize: 14 },
+  textField: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, color: palette.ink, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", fontSize: 16 },
   textArea: { minHeight: 82, paddingTop: 13, textAlignVertical: "top" },
   choiceRow: { marginBottom: 14 },
   choiceValue: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)" },
-  choiceText: { color: palette.ink, fontSize: 14, fontWeight: "600" },
+  choiceText: { color: palette.ink, fontSize: 15, fontWeight: "600" },
   modalRoot: { flex: 1, justifyContent: "flex-end" },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(5, 5, 15, 0.72)" },
   sheet: { maxHeight: "88%", backgroundColor: "#17162B", borderTopLeftRadius: 30, borderTopRightRadius: 30, borderTopWidth: 1, borderColor: "rgba(255,255,255,0.16)", paddingTop: 10 },

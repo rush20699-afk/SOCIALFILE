@@ -16,8 +16,8 @@ export default function TabLayout() {
         tabBarButton: HapticTab,
         tabBarActiveTintColor: palette.ink,
         tabBarInactiveTintColor: palette.dim,
-        tabBarStyle: { position: "absolute", left: 14, right: 14, bottom: Math.max(insets.bottom, 7), height: 64, paddingTop: 8, paddingBottom: bottomPadding, borderRadius: 22, borderWidth: 1, borderColor: "rgba(255,255,255,0.13)", backgroundColor: "rgba(28,27,53,0.96)", elevation: 8 },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: "700" },
+        tabBarStyle: { position: "absolute", left: 14, right: 14, bottom: Math.max(insets.bottom, 7), height: 68, paddingTop: 8, paddingBottom: bottomPadding, borderRadius: 22, borderWidth: 1, borderColor: "rgba(255,255,255,0.13)", backgroundColor: "rgba(28,27,53,0.96)", elevation: 8 },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "700" },
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: ({ color }) => <MaterialIcons name="home-filled" size={21} color={String(color)} /> }} />

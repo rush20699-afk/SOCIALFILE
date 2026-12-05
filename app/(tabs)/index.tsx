@@ -90,7 +90,7 @@ export default function HomeScreen() {
     <View style={styles.root}>
       <View style={[styles.glow, { top: -100, right: -80 }]} />
       <View style={[styles.glow, styles.glowAqua, { top: 260, left: -150 }]} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: Math.max(insets.top, 18), paddingBottom: 32 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: Math.max(insets.top, 18), paddingBottom: 120 }}>
         <View style={styles.pagePadding}>
           <View style={styles.header}>
             <View>
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   statValue: { color: palette.ink, fontSize: 22, fontWeight: "800" },
   statLabel: { color: palette.muted, fontSize: 11, marginTop: 2 },
   statIcon: { position: "absolute", right: 12, bottom: 12 },
-  shelfRail: { gap: 10, paddingBottom: 28 },
+  shelfRail: { gap: 10, paddingRight: 8, paddingBottom: 28 },
   shelfCard: { width: 121, minHeight: 104, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: palette.border, backgroundColor: "rgba(255,255,255,0.055)" },
   shelfIcon: { width: 31, height: 31, borderRadius: 11, alignItems: "center", justifyContent: "center", marginBottom: 11 },
   shelfName: { color: palette.ink, fontSize: 12, fontWeight: "700" },

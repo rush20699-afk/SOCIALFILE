@@ -1,5 +1,8 @@
 # SOCIALFILE delivery outcomes
 
+## 0. Mobile layout polish
+- [x] Every page works well on a phone-sized screen: spacing keeps content clear of the floating tab bar, text remains readable without awkward wrapping, and buttons, icon actions, filter chips, and form controls have comfortable tap targets.
+
 ## 1. Dashboard and fast save flow
 - [ ] The app presents a fast, simple one-handed mobile experience named SOCIALFILE with a polished glassmorphism UI using translucent surfaces, soft borders, layered backgrounds, and readable contrast.
 - [ ] The dashboard shows useful link-library stats, category shortcuts, recent saved links, and a clear primary action to save a link.

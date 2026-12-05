@@ -61,7 +61,7 @@ export default function LibraryScreen() {
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRail}>
             <CategoryPill label="All apps" color={palette.aqua} active={appFilter === "All apps"} onPress={() => setAppFilter("All apps")} />
-            {APP_OPTIONS.map((app) => <View key={app} style={{ marginRight: 8 }}><Pressable onPress={() => setAppFilter(app)}><AppBadge app={app} /></Pressable></View>)}
+            {APP_OPTIONS.map((app) => <View key={app} style={{ marginRight: 8 }}><Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAppFilter(app)}><AppBadge app={app} /></Pressable></View>)}
           </ScrollView>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRail}>
             <CategoryPill label="All shelves" color={palette.violet} active={categoryFilter === "all"} onPress={() => setCategoryFilter("all")} />
@@ -92,9 +92,9 @@ const styles = StyleSheet.create({
   title: { color: palette.ink, fontSize: 32, lineHeight: 38, fontWeight: "800", letterSpacing: -1, marginTop: 4 },
   addButton: { backgroundColor: palette.aquaSoft, borderWidth: 1, borderColor: "rgba(89,223,208,0.28)" },
   searchBox: { height: 49, borderRadius: 16, borderWidth: 1, borderColor: palette.border, backgroundColor: "rgba(255,255,255,0.065)", flexDirection: "row", alignItems: "center", paddingHorizontal: 13, gap: 9, marginBottom: 14 },
-  searchInput: { flex: 1, color: palette.ink, fontSize: 14 },
+  searchInput: { flex: 1, color: palette.ink, fontSize: 16 },
   resultCount: { color: palette.dim, fontSize: 11, fontWeight: "700" },
-  filterRail: { gap: 8, paddingBottom: 9 },
+  filterRail: { gap: 8, paddingRight: 10, paddingBottom: 9 },
   librarySummary: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 18, paddingBottom: 12 },
   summaryText: { color: palette.ink, fontSize: 13, fontWeight: "800" },
   summaryHint: { color: palette.dim, fontSize: 11 },
