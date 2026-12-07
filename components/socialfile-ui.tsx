@@ -85,21 +85,24 @@ export function IconButton({ icon, onPress, label, tint = palette.ink, style }: 
   );
 }
 
-export function LinkCard({ link, data, onPress, onDelete }: { link: SocialLink; data: SocialFileData; onPress: () => void; onDelete: () => void }) {
+export function LinkCard({ link, data, onPress, onDelete, onOpen }: { link: SocialLink; data: SocialFileData; onPress: () => void; onDelete: () => void; onOpen?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.linkCard, pressed && styles.pressed]}>
-      <View style={styles.linkCardTop}>
-        <AppBadge app={link.app} compact />
-        <Text style={styles.linkDate}>{formatSavedDate(link.savedAt)}</Text>
-        <IconButton icon="more-horiz" label="More actions" onPress={onDelete} tint={palette.muted} style={styles.cardMore} />
-      </View>
-      <Text style={styles.linkTitle} numberOfLines={2}>{link.title}</Text>
-      <Text style={styles.linkDescription} numberOfLines={2}>{link.description || "No description added yet."}</Text>
+    <View style={styles.linkCard}>
+      <Pressable onPress={onPress} style={({ pressed }) => [pressed && styles.pressed]}>
+        <View style={styles.linkCardTop}>
+          <AppBadge app={link.app} compact />
+          <Text style={styles.linkDate}>{formatSavedDate(link.savedAt)}</Text>
+          <IconButton icon="more-horiz" label="More actions" onPress={onDelete} tint={palette.muted} style={styles.cardMore} />
+        </View>
+        <Text style={styles.linkTitle} numberOfLines={2}>{link.title}</Text>
+        <Text style={styles.linkDescription} numberOfLines={2}>{link.description || "No description added yet."}</Text>
+      </Pressable>
       <View style={styles.linkMetaRow}>
         <CategoryPill label={categoryForLink(data, link.categoryId)} color={data.categories.find((c) => c.id === link.categoryId)?.color ?? palette.violet} />
         <Text style={styles.linkDomain} numberOfLines={1}>{domainFromUrl(link.url)}</Text>
+        {onOpen ? <Pressable onPress={onOpen} style={({ pressed }) => [styles.openButton, pressed && styles.pressed]}><MaterialIcons name="open-in-new" size={14} color={palette.aqua} /><Text style={styles.openButtonText}>Open</Text></Pressable> : null}
       </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -180,6 +183,8 @@ export const styles = StyleSheet.create({
   linkDescription: { color: palette.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
   linkMetaRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13 },
   linkDomain: { color: palette.dim, fontSize: 11, flex: 1 },
+  openButton: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 10, backgroundColor: palette.aquaSoft, borderWidth: 1, borderColor: "rgba(89,223,208,0.25)" },
+  openButtonText: { color: palette.aqua, fontSize: 11, fontWeight: "800" },
   fieldWrap: { marginBottom: 14 },
   fieldLabel: { color: palette.muted, fontSize: 12, fontWeight: "700", marginBottom: 7, letterSpacing: 0.2 },
   textField: { minHeight: 48, borderRadius: 15, paddingHorizontal: 14, color: palette.ink, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", fontSize: 16 },

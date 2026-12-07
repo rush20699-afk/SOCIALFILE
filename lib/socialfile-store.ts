@@ -43,44 +43,9 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: "cat-work", name: "Work ideas", color: "#6C8BFF", isDefault: true },
 ];
 
-export const DEFAULT_LINKS: SocialLink[] = [
-  {
-    id: "link-aurora",
-    title: "The quiet power of a good reference",
-    description: "A thoughtful visual essay on collecting ideas without losing your own point of view.",
-    url: "https://www.instagram.com/p/aurora-reference",
-    app: "Instagram",
-    categoryId: "cat-inspiration",
-    savedAt: "2026-11-28T09:30:00.000Z",
-  },
-  {
-    id: "link-studio",
-    title: "Designing calm digital spaces",
-    description: "Notes from a studio talk about rhythm, texture, and interfaces that get out of the way.",
-    url: "https://www.youtube.com/watch?v=calm-studio",
-    app: "YouTube",
-    categoryId: "cat-watch",
-    savedAt: "2026-11-27T17:10:00.000Z",
-  },
-  {
-    id: "link-systems",
-    title: "A tiny system for better bookmarks",
-    description: "A short thread about naming, grouping, and returning to what you save.",
-    url: "https://x.com/fieldnotes/status/121212",
-    app: "X",
-    categoryId: "cat-work",
-    savedAt: "2026-11-25T12:40:00.000Z",
-  },
-  {
-    id: "link-ideas",
-    title: "Save the idea, not the scroll",
-    description: "A useful reminder to capture the reason a post mattered before moving on.",
-    url: "https://www.tiktok.com/@ideas/video/909090",
-    app: "TikTok",
-    categoryId: "cat-read",
-    savedAt: "2026-11-22T08:05:00.000Z",
-  },
-];
+export const DEFAULT_LINKS: SocialLink[] = [];
+
+const PRESEEDED_LINK_IDS = new Set(["link-aurora", "link-studio", "link-systems", "link-ideas"]);
 
 export const EMPTY_DATA: SocialFileData = { categories: DEFAULT_CATEGORIES, links: DEFAULT_LINKS };
 
@@ -91,7 +56,7 @@ export async function loadSocialFile(): Promise<SocialFileData> {
     const parsed = JSON.parse(raw) as Partial<SocialFileData>;
     return {
       categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : DEFAULT_CATEGORIES,
-      links: Array.isArray(parsed.links) ? parsed.links : DEFAULT_LINKS,
+      links: Array.isArray(parsed.links) ? parsed.links.filter((link) => !PRESEEDED_LINK_IDS.has(link.id)) : DEFAULT_LINKS,
     };
   } catch {
     return EMPTY_DATA;

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 
 import { CategoryPill, GlassSheet, palette, PrimaryButton, TextField } from "@/components/socialfile-ui";
+import { enrichLink } from "@/lib/ai";
 import {
   APP_OPTIONS,
   Category,
@@ -11,7 +12,7 @@ import {
   SocialLink,
 } from "@/lib/socialfile-store";
 
-export type LinkDraft = Partial<SocialLink> & { shared?: boolean };
+export type LinkDraft = Partial<SocialLink> & { shared?: boolean; sharedText?: string };
 
 export function AddLinkSheet({
   visible,
@@ -32,6 +33,9 @@ export function AddLinkSheet({
   const [app, setApp] = useState("Instagram");
   const [categoryId, setCategoryId] = useState("");
   const [error, setError] = useState("");
+  const [aiError, setAiError] = useState("");
+  const [aiEnhanced, setAiEnhanced] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
 
   const firstCategory = categories[0]?.id ?? "";
   const editing = Boolean(initial?.id);
@@ -46,10 +50,40 @@ export function AddLinkSheet({
     setApp(initial?.app ?? (nextUrl ? detectAppFromUrl(nextUrl) : "Instagram"));
     setCategoryId(initial?.categoryId ?? firstCategory);
     setError("");
+    setAiError("");
+    setAiEnhanced(false);
   }, [visible, initial, firstCategory]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const selectedCategory = useMemo(() => categories.find((category) => category.id === categoryId), [categories, categoryId]);
+
+  async function autoOrganize() {
+    const normalizedUrl = url.trim();
+    if (!normalizedUrl || !/^https?:\/\//i.test(normalizedUrl)) {
+      setError("Add a full link first so AI can organize it.");
+      return;
+    }
+    setError("");
+    setAiError("");
+    setAiLoading(true);
+    try {
+      const result = await enrichLink({
+        url: normalizedUrl,
+        titleHint: title.trim() || undefined,
+        sharedText: initial?.sharedText || description.trim() || undefined,
+        categories: categories.map((category) => ({ id: category.id, name: category.name })),
+      });
+      setTitle(result.title);
+      setDescription(result.description);
+      setApp(APP_OPTIONS.includes(result.platform) ? result.platform : "Other");
+      if (result.categoryId) setCategoryId(result.categoryId);
+      setAiEnhanced(true);
+    } catch {
+      setAiError("AI could not organize this link right now. You can still fill it in manually.");
+    } finally {
+      setAiLoading(false);
+    }
+  }
 
   function save() {
     const normalizedUrl = url.trim();
@@ -86,6 +120,10 @@ export function AddLinkSheet({
       footer={<PrimaryButton label={editing ? "Update link" : "Save to library"} onPress={save} icon={editing ? "check" : "bookmark-add"} />}
     >
       <TextField label="Link" value={url} onChangeText={(value) => { setUrl(value); if (!title) setTitle(domainFromUrl(value)); }} placeholder="https://..." autoCapitalize="none" keyboardType="url" />
+      <PrimaryButton label={aiLoading ? "Organizing…" : "Auto-organize with AI"} onPress={autoOrganize} icon={aiLoading ? "hourglass-top" : "auto-awesome"} variant="soft" style={{ marginBottom: 14 }} />
+      {aiLoading ? <View style={{ flexDirection: "row", alignItems: "center", gap: 7, marginTop: -7, marginBottom: 10 }}><ActivityIndicator size="small" color={palette.aqua} /><Text style={{ color: palette.muted, fontSize: 11 }}>Finding the best title, description, app, and shelf…</Text></View> : null}
+      {aiEnhanced ? <Text style={{ color: palette.aqua, fontSize: 11, fontWeight: "700", marginTop: -5, marginBottom: 10 }}>AI suggestions applied — review anything you want to change.</Text> : null}
+      {aiError ? <Text style={{ color: palette.coral, fontSize: 12, fontWeight: "600", marginTop: -5, marginBottom: 10 }}>{aiError}</Text> : null}
       <TextField label="Title" value={title} onChangeText={setTitle} placeholder="What should you remember?" />
       <TextField label="Description" value={description} onChangeText={setDescription} placeholder="Why is this worth coming back to?" multiline />
 

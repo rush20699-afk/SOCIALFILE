@@ -2,10 +2,11 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking as NativeLinking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AddLinkSheet, LinkDraft } from "@/components/add-link-sheet";
+import { ShareIntentReceiver } from "@/components/share-intent-receiver";
 import { GlassCard, GlassSheet, LinkCard, palette, PrimaryButton, SectionHeading } from "@/components/socialfile-ui";
 import { Category, detectAppFromUrl, loadSocialFile, persistSocialFile, SocialFileData, SocialLink } from "@/lib/socialfile-store";
 
@@ -22,7 +23,7 @@ function decodeSharedValue(value: string) {
 function parseIncomingUrl(value: string) {
   const parsed = Linking.parse(value);
   const params = parsed.queryParams ?? {};
-  const possibleValues = [params.url, params.text, params.sharedText, params.link, parsed.path]
+  const possibleValues = [value, params.url, params.text, params.sharedText, params.link, parsed.path]
     .filter((item): item is string => typeof item === "string")
     .map(decodeSharedValue);
   const candidate = possibleValues
@@ -32,6 +33,7 @@ function parseIncomingUrl(value: string) {
   return {
     url: candidate,
     title: typeof params.title === "string" ? decodeSharedValue(params.title) : typeof params.subject === "string" ? decodeSharedValue(params.subject) : "",
+    sharedText: possibleValues.find((item) => item !== candidate) ?? "",
     app: detectAppFromUrl(candidate),
   } satisfies LinkDraft;
 }
@@ -54,6 +56,11 @@ export default function HomeScreen() {
     setDraft(incoming);
     setSheetVisible(true);
   }, []);
+
+  const handleSharedText = useCallback((value: string) => {
+    const incoming = parseIncomingUrl(value);
+    if (incoming) { openDraft({ ...incoming, shared: true }); setShareNotice(true); }
+  }, [openDraft]);
 
   useEffect(() => {
     Linking.getInitialURL().then((url) => {
@@ -88,6 +95,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.root}>
+      <ShareIntentReceiver onShareText={handleSharedText} />
       <View style={[styles.glow, { top: -100, right: -80 }]} />
       <View style={[styles.glow, styles.glowAqua, { top: 260, left: -150 }]} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: Math.max(insets.top, 18), paddingBottom: 120 }}>
@@ -142,7 +150,7 @@ export default function HomeScreen() {
           </ScrollView>
 
           <SectionHeading title="Recently saved" action="View library" onAction={() => router.push("/library")} />
-          {recentLinks.length ? recentLinks.map((link) => <LinkCard key={link.id} link={link} data={data} onPress={() => openDraft(link)} onDelete={() => setDeleteTarget(link)} />) : (
+          {recentLinks.length ? recentLinks.map((link) => <LinkCard key={link.id} link={link} data={data} onPress={() => openDraft(link)} onDelete={() => setDeleteTarget(link)} onOpen={() => NativeLinking.openURL(link.url)} />) : (
             <GlassCard style={styles.emptyCard}><MaterialIcons name="auto-awesome" size={24} color={palette.violet} /><Text style={styles.emptyTitle}>Your library is ready.</Text><Text style={styles.emptyCopy}>Start with a link you already know you want to find again.</Text></GlassCard>
           )}
           <Pressable onPress={() => router.push("/library")} style={styles.libraryLink}><Text style={styles.libraryLinkText}>Open full library</Text><MaterialIcons name="arrow-forward" size={16} color={palette.aqua} /></Pressable>

@@ -75,17 +75,13 @@ const config: ExpoConfig = {
         data: [{ scheme: env.scheme, host: "*" }],
         category: ["BROWSABLE", "DEFAULT"],
       },
-      {
-        action: "SEND",
-        data: [{ mimeType: "text/plain" }, { mimeType: "text/uri-list" }],
-        category: ["DEFAULT"],
-      },
     ],
   },
   web: { bundler: "metro", output: "static", favicon: "./assets/images/favicon.png" },
   plugins: [
     "expo-asset",
     "expo-router",
+    ["expo-sharing", { android: { enabled: true, singleShareMimeTypes: ["text/plain", "text/uri-list"] } }],
     ["expo-audio", { microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone." }],
     ["expo-video", { supportsBackgroundPlayback: true, supportsPictureInPicture: true }],
     [

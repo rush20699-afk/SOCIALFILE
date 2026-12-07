@@ -1,13 +1,15 @@
 # SOCIALFILE implementation plan
 
 ## Product scope
-SOCIALFILE is a fast, one-handed mobile link organizer for saving social-media URLs with a title and description. The first release stores data locally on-device so the core experience works immediately and survives app restarts. It supports creating and managing categories, browsing by social app or category, searching, editing and deleting saved links, and accepting incoming shared-link deep links into the save sheet.
+SOCIALFILE is a fast, one-handed mobile link organizer for saving social-media URLs with AI-assisted metadata. The app starts empty so the user's own links and folders are the first things they see. It stores data locally on-device so the core experience survives app restarts, supports creating and managing categories/folders, organizes links by source platform, accepts incoming shares, offers an Open link action, and provides AI-ranked natural-language search.
 
 ## Project structure
 - `app/(tabs)/index.tsx` — dashboard with the brand header, quick-save actions, stats, category shortcuts, and recent links.
 - `app/(tabs)/library.tsx` — searchable link library with app/category filter chips and edit/delete actions.
 - `app/(tabs)/categories.tsx` — category manager with counts and create-category sheet.
-- `lib/socialfile-store.ts` — AsyncStorage-backed persistence, seed data, types, and CRUD helpers.
+- `lib/socialfile-store.ts` — AsyncStorage-backed persistence, empty-first-start migration, types, platform helpers, and CRUD helpers.
+- `lib/ai.ts` — provider-independent client wrapper for the managed AI tRPC procedures.
+- `server/routers.ts` — private server-side AI procedures for metadata enrichment and semantic search.
 - `components/socialfile-ui.tsx` — reusable glass cards, app badges, buttons, sheet, and field primitives.
 - `app.config.ts` — SOCIALFILE app metadata and deep-link intent configuration.
 - `public/manus-routes.json` — route manifest for the Expo web surface.
@@ -15,7 +17,10 @@ SOCIALFILE is a fast, one-handed mobile link organizer for saving social-media U
 ## Interaction model
 - The primary action is always reachable from the dashboard and library header.
 - The save sheet asks for URL, title, description, app, and category; title/app/category are prefilled when possible.
-- Incoming URLs such as `socialfile://import?url=...&title=...` open the same save sheet with the URL prefilled. The UI also presents a share-intake callout so the direct-share workflow is discoverable.
+- Incoming URLs such as `socialfile://import?url=...&title=...` and Android `ACTION_SEND` payloads from `text/plain` or `text/uri-list` open the same save sheet with the URL prefilled. Expo's `expo-sharing` config plugin and `useIncomingShare` receiver handle native payload delivery, while the UI presents a share-intake callout so the direct-share workflow is discoverable.
+- The save sheet's Auto-organize with AI action uses the managed `gemini-3.5-flash-lite` model server-side to infer the source platform, suggest a proper title and one-sentence description, and select an existing folder/category; the user reviews and can edit suggestions before saving.
+- The library's sparkles search action sends the user's natural-language request and compact local metadata to the same server-side AI procedure, then ranks only matching local link IDs; keyword filtering remains the fallback when AI is unavailable.
+- Every saved-link card has an explicit Open action that launches the original URL, while the card body remains the edit surface and the overflow action remains delete.
 - Data is optimistic in the UI and persisted after each create, edit, delete, or category change.
 - Destructive actions use a controlled confirmation sheet rather than `Alert.alert`, keeping behavior consistent on web and native.
 
@@ -60,7 +65,8 @@ Three possible directions:
 
 ## Technical constraints
 - Preserve the fixed Expo/React Native/TypeScript starter and use React Native components; NativeWind is available, but the glass UI uses `StyleSheet` for reliable translucent surfaces across native and web.
-- Use AsyncStorage already present in the starter. Do not add a remote auth requirement for this first release.
-- Keep the existing app identifiers and scheme; extend Android intent handling for `text/plain` incoming share links without replacing the generated bundle IDs.
+- Use AsyncStorage already present in the starter. Do not add a remote auth requirement for this first release, and remove the four original starter example records during migration without touching user-created links.
+- Keep the existing app identifiers and scheme; use the Expo Sharing config plugin to receive Android `ACTION_SEND` `text/plain` and `text/uri-list` payloads without replacing the generated bundle IDs.
+- Keep AI credentials and model calls server-side through the managed LLM helper. The mobile bundle sends only the URL, shared context, category names, and compact local metadata; it never contains an AI credential.
 - Update icon assets with a distinct square SOCIALFILE prism mark before checkpointing and set the project logo metadata to a durable HTTPS asset URL.
 - Declare both managed development processes (`api` on 3000 and `metro` on 8081), run the database sync once, then use TypeScript checks and HTTP/route checks as the main validation evidence.
