@@ -2,7 +2,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Linking as NativeLinking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking as NativeLinking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AddLinkSheet, LinkDraft } from "@/components/add-link-sheet";
@@ -20,10 +20,10 @@ function decodeSharedValue(value: string) {
   }
 }
 
-function parseIncomingUrl(value: string) {
+function parseIncomingUrl(value: string, includeRawValue = false) {
   const parsed = Linking.parse(value);
   const params = parsed.queryParams ?? {};
-  const possibleValues = [value, params.url, params.text, params.sharedText, params.link, parsed.path]
+  const possibleValues = [includeRawValue ? value : null, params.url, params.text, params.sharedText, params.link, parsed.path]
     .filter((item): item is string => typeof item === "string")
     .map(decodeSharedValue);
   const candidate = possibleValues
@@ -58,11 +58,12 @@ export default function HomeScreen() {
   }, []);
 
   const handleSharedText = useCallback((value: string) => {
-    const incoming = parseIncomingUrl(value);
+    const incoming = parseIncomingUrl(value, true);
     if (incoming) { openDraft({ ...incoming, shared: true }); setShareNotice(true); }
   }, [openDraft]);
 
   useEffect(() => {
+    if (Platform.OS === "web") return;
     Linking.getInitialURL().then((url) => {
       if (!url) return;
       const incoming = parseIncomingUrl(url);
